@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Firebase Chat App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 30px;
+    }
+    #chat-box {
+      background: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      max-width: 400px;
+      margin: auto;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    #messages {
+      height: 250px;
+      overflow-y: auto;
+      border: 1px solid #ccc;
+      margin-bottom: 15px;
+      padding: 10px;
+    }
+    input, button {
+      padding: 10px;
+      font-size: 14px;
+    }
+    button {
+      background: #007bff;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="chat-box">
+    <h2>Firebase Chat</h2>
+    <div id="messages"></div>
+
+    <input id="name" type="text" placeholder="Enter your name" /><br><br>
+    <input id="message" type="text" placeholder="Type a message" />
+    <button id="sendBtn">Send</button>
+  </div>
+
+  <!-- ✅ Firebase Script must come AFTER HTML -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // 🔧 Replace with your actual Firebase config
+    const firebaseConfig = {
+  apiKey: "AIzaSyBn7SLlBP27LGJdkL-UHRedgwLVIX3OD0I",
+  authDomain: "realtime-chat-web-e732b.firebaseapp.com",
+  databaseURL: "https://realtime-chat-web-e732b-default-rtdb.firebaseio.com",
+  projectId: "realtime-chat-web-e732b",
+  storageBucket: "realtime-chat-web-e732b.firebasestorage.app",
+  messagingSenderId: "737517260971",
+  appId: "1:737517260971:web:a94fb4ccb140862cfb67ee",
+  measurementId: "G-Q81TZXCYYR"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const nameInput = document.getElementById("name");
+    const messageInput = document.getElementById("message");
+    const sendButton = document.getElementById("sendBtn");
+    const messagesDiv = document.getElementById("messages");
+
+    // Add message
+    sendButton.addEventListener("click", () => {
+      const name = nameInput.value.trim();
+      const message = messageInput.value.trim();
+
+      if (name && message) {
+        push(ref(db, "messages"), {
+          name,
+          message,
+          timestamp: Date.now()
+        });
+        messageInput.value = "";
+      }
+    });
+
+    // Display messages
+    onChildAdded(ref(db, "messages"), (snapshot) => {
+      const msg = snapshot.val();
+      const msgDiv = document.createElement("div");
+      msgDiv.textContent = `${msg.name}: ${msg.message}`;
+      messagesDiv.appendChild(msgDiv);
+    });
+  </script>
+</body>
+</html>
+
